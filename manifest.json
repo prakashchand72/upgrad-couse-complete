@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "upGrad Auto Complete Lesson",
+  "version": "1.1",
+  "description": "Auto-marks video lessons as completed on upGrad LXP",
+  "permissions": ["storage", "scripting", "tabs", "webNavigation"],
+  "host_permissions": [
+    "https://lxp-api.upgrad.com/*",
+    "https://*.upgrad.com/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://*.upgrad.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["inject.js"], "matches": ["https://*.upgrad.com/*"] }
+  ],
+  "action": { "default_popup": "popup.html" }
+}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<style>
+  body { font-family: system-ui; width: 320px; padding: 12px; margin:0; }
+  h3 { margin: 0 0 8px; }
+  label { display:block; margin: 10px 0 4px; font-size: 12px; font-weight: 600; }
+  input { width: 100%; padding: 6px; box-sizing: border-box; font-family: monospace; font-size: 11px; }
+  button { width: 100%; padding: 8px; margin-top: 8px; background:#0b66ff; color:#fff; border:none; border-radius:4px; cursor:pointer; font-weight:600; }
+  button.sec { background:#eee; color:#333; }
+  .row { display:flex; align-items:center; gap:8px; margin: 6px 0; }
+  .status { font-size: 11px; margin-top: 10px; padding: 6px; background:#f5f5f5; border-radius:4px; word-break: break-all; }
+  .ok { color: green; } .bad { color: #c00; }
+  .pill { display:inline-block; padding:2px 6px; border-radius:10px; font-size:10px; margin-right:4px; }
+  .pill.y { background:#dff7df; color:#070; }
+  .pill.n { background:#fde2e2; color:#900; }
+</style>
+</head>
+<body>
+  <h3>upGrad Auto Complete</h3>
+  <div>
+    <span id="pAuth" class="pill n">Token</span>
+    <span id="pProg" class="pill n">Program</span>
+    <span id="pAsset" class="pill n">Asset</span>
+  </div>
+
+  <div class="row" style="margin-top:10px">
+    <input type="checkbox" id="auto" style="width:auto"/>
+    <label for="auto" style="margin:0">Auto-complete when asset detected</label>
+  </div>
+
+  <label>User Program ID</label>
+  <input id="userProgram" placeholder="auto-captured"/>
+
+  <label>Last Asset ID</label>
+  <input id="assetId" readonly placeholder="waiting…"/>
+
+  <button id="complete">✅ Complete Now</button>
+  <button id="refresh" class="sec">🔄 Refresh Status</button>
+
+  <div class="status" id="status">Loading…</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
