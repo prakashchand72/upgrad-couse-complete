@@ -6,7 +6,8 @@ let state = {
   lastAssetId: "",
   autoComplete: true,
   lastCompletion: null,
-  status: "Waiting for lesson page…"
+  status: "Waiting for lesson page…",
+  completedAssetIds: []
 };
 
 chrome.storage.local.get(null, (d) => {
@@ -58,25 +59,33 @@ function handleCaptured({ url, auth, reqBody, respBody, status }) {
       const json = JSON.parse(respBody);
       const assetId = findAssetId(json);
       if (assetId) {
-        const changed = assetId !== state.lastAssetId;
-        state.lastAssetId = assetId;
         state.status = "🎯 Asset captured: " + assetId;
-        save();
-        if (changed && state.autoComplete) {
-          completeLesson(assetId).catch(console.error);
-        }
+        maybeAutoComplete(assetId);
       }
     } catch (e) {}
   }
 
-  // Also capture assetId from GraphQL mutations (updateAssetForUserProgram etc.)
+  // Also capture assetId from GraphQL requests (lesson query on navigation,
+  // updateAssetForUserProgram mutation, etc.) — this fires as soon as you open
+  // a lesson in the sidebar, before the video ever plays.
   if (reqBody && reqBody.includes('"asset"')) {
     const m = reqBody.match(/"asset"\s*:\s*"([a-f0-9]{24})"/);
     if (m) {
-      state.lastAssetId = m[1];
       state.status = "🎯 Asset ID from GraphQL: " + m[1];
-      save();
+      maybeAutoComplete(m[1]);
     }
+  }
+}
+
+// Records a captured asset id and, if it's new and not already completed,
+// fires completeLesson. Shared by every capture path so a lesson gets
+// auto-completed the moment its id shows up — no video play or reload needed.
+function maybeAutoComplete(assetId) {
+  const changed = assetId !== state.lastAssetId;
+  state.lastAssetId = assetId;
+  save();
+  if (changed && state.autoComplete && !state.completedAssetIds.includes(assetId)) {
+    completeLesson(assetId).catch(console.error);
   }
 }
 
@@ -132,6 +141,10 @@ async function completeLesson(assetId) {
   const data = await res.json();
   state.lastCompletion = { assetId, at: Date.now(), data };
   state.status = "✅ Completed " + assetId;
+  if (!state.completedAssetIds.includes(assetId)) {
+    state.completedAssetIds.push(assetId);
+    if (state.completedAssetIds.length > 300) state.completedAssetIds.shift();
+  }
   save();
   return data;
 }

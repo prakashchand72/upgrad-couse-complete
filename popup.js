@@ -11,6 +11,8 @@ function render(s) {
   if (s.lastCompletion) {
     $("status").textContent += "  |  Last: " + new Date(s.lastCompletion.at).toLocaleTimeString();
   }
+  const n = (s.completedAssetIds || []).length;
+  $("status").textContent += "  |  Completed: " + n;
 }
 
 function refresh() {

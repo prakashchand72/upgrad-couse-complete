@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "upGrad Auto Complete Lesson",
-  "version": "1.1",
+  "version": "1.2",
   "description": "Auto-marks video lessons as completed on upGrad LXP",
   "permissions": ["storage", "scripting", "tabs", "webNavigation"],
   "host_permissions": [
