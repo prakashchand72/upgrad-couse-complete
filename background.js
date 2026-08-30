@@ -7,7 +7,10 @@ let state = {
   autoComplete: true,
   lastCompletion: null,
   status: "Waiting for lesson page…",
-  completedAssetIds: []
+  completedAssetIds: [],
+  autoNext: false,
+  autoNextIntervalSec: 2,
+  nextClicks: 0
 };
 
 chrome.storage.local.get(null, (d) => {
@@ -25,6 +28,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
   if (msg.type === "getState") { sendResponse(state); return; }
   if (msg.type === "setAuto") { state.autoComplete = !!msg.value; save(); sendResponse({ ok: true }); return; }
+  if (msg.type === "setAutoNext") { state.autoNext = !!msg.value; save(); sendResponse({ ok: true }); return; }
+  if (msg.type === "setAutoNextInterval") { state.autoNextIntervalSec = Math.max(1, parseInt(msg.value, 10) || 2); save(); sendResponse({ ok: true }); return; }
+  if (msg.type === "nextClick") {
+    state.nextClicks = (state.nextClicks || 0) + 1;
+    state.status = "⏭ Auto-clicked Next (" + state.nextClicks + ")";
+    save();
+    return;
+  }
   if (msg.type === "setUserProgram") { state.userProgramId = msg.value; save(); sendResponse({ ok: true }); return; }
   if (msg.type === "manualComplete") {
     completeLesson(state.lastAssetId).then((r) => sendResponse({ ok: true, data: r })).catch((e) => sendResponse({ ok: false, error: e.message }));

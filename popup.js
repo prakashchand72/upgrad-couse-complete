@@ -2,6 +2,8 @@ const $ = (id) => document.getElementById(id);
 
 function render(s) {
   $("auto").checked = s.autoComplete !== false;
+  $("autoNext").checked = s.autoNext === true;
+  $("nextSec").value = s.autoNextIntervalSec || 2;
   $("userProgram").value = s.userProgramId || "";
   $("assetId").value = s.lastAssetId || "";
   $("pAuth").className = "pill " + (s.authToken ? "y" : "n");
@@ -23,6 +25,13 @@ setInterval(refresh, 1500);
 
 $("auto").addEventListener("change", (e) => {
   chrome.runtime.sendMessage({ type: "setAuto", value: e.target.checked });
+});
+$("autoNext").addEventListener("change", (e) => {
+  chrome.runtime.sendMessage({ type: "setAutoNext", value: e.target.checked });
+});
+$("nextSec").addEventListener("change", (e) => {
+  chrome.runtime.sendMessage({ type: "setAutoNextInterval", value: e.target.value });
+  e.target.value = Math.max(1, parseInt(e.target.value, 10) || 2);
 });
 $("userProgram").addEventListener("change", (e) => {
   chrome.runtime.sendMessage({ type: "setUserProgram", value: e.target.value.trim() });
